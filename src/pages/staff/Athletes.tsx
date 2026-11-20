@@ -4,7 +4,7 @@ import { useSupabase } from '../../utils/supabaseContext'
 import { profilesWithStatus } from '../../utils/mixed.supabase'
 import Title from '../../components/Title'
 import FilterProfiles from '../../components/FilterProfiles'
-import Checkbox from '../../components/Checkbox'
+import SegmentedControl from '../../components/SegmentedControl'
 import AthleteCard from '../../components/AthleteCard'
 import Athlete from './athletes/Athlete'
 import GoBack from '../../components/GoBack'
@@ -13,9 +13,9 @@ const Athletes = () => {
   const supabaseClient = useSupabase()
   const params = useParams()
   const [selectedGroup, setSelectedGroup] = createSignal(0)
-  const [expiredCertificates, setExpiredCertificates] = createSignal(false)
-  const [expiredPayments, setExpiredPayments] = createSignal(false)
-  const [emptySubscriptions, setEmptySubscriptions] = createSignal(false)
+  const [validCertificates, setValidCertificates] = createSignal<boolean | null>(null)
+  const [validPayments, setValidPayments] = createSignal<boolean | null>(null)
+  const [validSubscriptions, setValidSubscriptions] = createSignal<boolean | null>(null)
 
   const [profiles] = createResource(() => profilesWithStatus(supabaseClient))
 
@@ -24,11 +24,15 @@ const Athletes = () => {
     return new Set(admins?.map((admin) => admin.id) ?? [])
   })
 
+  const matchesFilter = (filter: boolean | null, value: boolean) => (
+    filter === null || filter === value
+  )
+
   const filteredProfiles = () => profiles()?.filter((profile) => (
     (selectedGroup() === 0 || selectedGroup() === profile.group_id) &&
-    (!expiredCertificates() || expiredCertificates() === !profile.status.certificate.valid) &&
-    (!expiredPayments() || expiredPayments() === !profile.status.payment.valid) &&
-    (!emptySubscriptions() || emptySubscriptions() === !profile.hasSubscription)
+    matchesFilter(validCertificates(), profile.status.certificate.valid) &&
+    matchesFilter(validPayments(), profile.status.payment.valid) &&
+    matchesFilter(validSubscriptions(), profile.hasSubscription)
   ))
 
   const profileById = (id: string) => profiles()?.find((p) => p.id === id)
@@ -40,14 +44,12 @@ const Athletes = () => {
       <main id='athletes-page' style='gap: 10px'>
         <FilterProfiles profiles={profiles() ?? []} set={setSelectedGroup}
                         defaultOption={selectedGroup()} />
-        <section>
-          <Checkbox set={setExpiredCertificates}
-                    checked={expiredCertificates()}>certificato scaduto</Checkbox>
-          <Checkbox set={setExpiredPayments}
-                    checked={expiredPayments()}>pagamento scaduto</Checkbox>
-          <Checkbox set={setEmptySubscriptions}
-                    checked={emptySubscriptions()}>notifiche disattivate</Checkbox>
-        </section>
+        <SegmentedControl title='Certificati' options={['Tutti', 'Scaduti', 'Validi']}
+                          currentValue={validCertificates} set={setValidCertificates} />
+        <SegmentedControl title='Pagamenti' options={['Tutti', 'Scaduti', 'Regolari']}
+                          currentValue={validPayments} set={setValidPayments} />
+        <SegmentedControl title='Notifiche' options={['Tutti', 'Disattivate', 'Attivate']}
+                          currentValue={validSubscriptions} set={setValidSubscriptions} />
         <For each={filteredProfiles()} fallback={
           <p>{profiles.loading ? 'Caricamento atleti...' : 'Nessun atleta trovato'}</p>
         }>

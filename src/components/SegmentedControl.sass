@@ -1,0 +1,19 @@
+@use '../variables'
+
+.segmented-control
+  font-size: variables.$font-size-small
+  section
+    display: flex
+    gap: 5px
+    padding: 5px
+    background-color: #e9e9ed
+    border-radius: 15px
+    font-size: variables.$font-size-x-small
+    button
+      flex: 1
+      padding: 0
+      color: #666
+      background-color: transparent
+      &.active
+        color: black
+        background: white
