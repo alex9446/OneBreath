@@ -1,10 +1,11 @@
 import { google } from 'googleapis'
 import { getDenoEnv } from '@shared/mixed.deno.ts'
+import { defineOrThrow } from '@shared/mixed.ts'
 import {
   craftAddSheet, craftAlert, craftBoolValidation, craftCertificateRows, craftDeleteSheet,
   craftHeaderRow, craftRange, craftResizeFirstThreeColumns, craftUpdateCells, craftUserRows
 } from './craftBatchUpdate.ts'
-import type { AttendanceSheets, CertificateRows } from './index.ts'
+import type { AttendanceSheets, CertificateRowsByZone } from './index.ts'
 
 export enum Sheet {
   ZeroIndex = 0,
@@ -14,7 +15,7 @@ export enum Sheet {
 }
 
 export const runBatchUpdate = async (attendanceSheets: AttendanceSheets,
-                                     certificateRows: CertificateRows) => {
+                                     certificateRowsByZone: CertificateRowsByZone) => {
   const serviceAccountInfo = JSON.parse(atob(getDenoEnv('SERVICE_ACCOUNT_INFO')))
 
   const auth = new google.auth.JWT({
@@ -80,26 +81,41 @@ export const runBatchUpdate = async (attendanceSheets: AttendanceSheets,
     return
   }
 
-  const endRowIndex = Sheet.HeaderRow + certificateRows.length
-
-  await service.spreadsheets.batchUpdate({
+  const certificateSheets = defineOrThrow((await service.spreadsheets.get({
     spreadsheetId: certificateSpreadsheetId,
-    requestBody: {
-      requests: [
-        craftUpdateCells({ sheetId: 0 }, []),
-        craftUpdateCells(
-          craftRange(
-            0,
-            Sheet.ZeroIndex, endRowIndex,
-            Sheet.ZeroIndex, 3),
-          [
-            craftHeaderRow(['Soci', 'Stato', 'Scadenza'], []),
-            ...craftCertificateRows(certificateRows)
-          ]
-        ),
-        craftResizeFirstThreeColumns(0, Sheet.ColumnSize),
-        craftAlert(0, endRowIndex, alertMessage)
-      ]
-    }
-  })
+    fields: 'sheets.properties(sheetId,title)',
+  })).data.sheets)
+  const sheetIdByTitle = new Map(certificateSheets.map((sheet) => {
+    const title = sheet.properties?.title
+    const id = sheet.properties?.sheetId
+    if (!title || id == null) throw new Error('sheet title or id not defined')
+    return [title, id]
+  }))
+
+  for (const [zone, certificateRows] of Object.entries(certificateRowsByZone)) {
+    const sheetId = sheetIdByTitle.get(zone)
+    if (sheetId === undefined) continue
+    const endRowIndex = Sheet.HeaderRow + certificateRows.length
+
+    await service.spreadsheets.batchUpdate({
+      spreadsheetId: certificateSpreadsheetId,
+      requestBody: {
+        requests: [
+          craftUpdateCells({ sheetId }, []),
+          craftUpdateCells(
+            craftRange(
+              sheetId,
+              Sheet.ZeroIndex, endRowIndex,
+              Sheet.ZeroIndex, 3),
+            [
+              craftHeaderRow(['Soci', 'Stato', 'Scadenza'], []),
+              ...craftCertificateRows(certificateRows)
+            ]
+          ),
+          craftResizeFirstThreeColumns(sheetId, Sheet.ColumnSize),
+          craftAlert(sheetId, endRowIndex, alertMessage)
+        ]
+      }
+    })
+  }
 }

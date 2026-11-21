@@ -90,6 +90,7 @@ export type Database = {
           id: number
           name: string
           spreadsheet_id: string | null
+          zone: Database["public"]["Enums"]["zones"] | null
         }
         Insert: {
           acronym: string
@@ -98,6 +99,7 @@ export type Database = {
           id?: number
           name: string
           spreadsheet_id?: string | null
+          zone?: Database["public"]["Enums"]["zones"] | null
         }
         Update: {
           acronym?: string
@@ -106,6 +108,7 @@ export type Database = {
           id?: number
           name?: string
           spreadsheet_id?: string | null
+          zone?: Database["public"]["Enums"]["zones"] | null
         }
         Relationships: []
       }
