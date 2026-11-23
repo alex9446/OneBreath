@@ -1,8 +1,8 @@
-import { createResource } from 'solid-js'
+import { createResource, Show } from 'solid-js'
 import { A } from '@solidjs/router'
 import { useSupabase } from '../utils/supabaseContext'
 import { useUserId } from '../utils/userIdContext'
-import { userStatus } from '../utils/mixed.supabase'
+import { getGroupPayInfo, userStatus } from '../utils/mixed.supabase'
 import { mdiCashSync, mdiClipboardPulseOutline } from '../utils/iconPaths'
 import Icon from './Icon'
 import './AthleteStatus.sass'
@@ -12,15 +12,19 @@ const AthleteStatus = () => {
   const userId = useUserId()
 
   const [status] = createResource(() => userStatus(supabaseClient, userId))
+  const [groupPayInfo] = createResource(() => getGroupPayInfo(supabaseClient))
 
   return (
     <A href='/status'
-       class='athlete-status' classList={status()?.global}>
+       class='athlete-status'
+       classList={groupPayInfo()?.hasToPayPool ? status()?.global : status()?.certificate}>
       <p>Stato profilo:</p>
       <Icon path={mdiClipboardPulseOutline} title='stato certificato'
             classList={status()?.certificate} />
-      <Icon path={mdiCashSync} title='stato pagamento piscina'
-            classList={status()?.payment} />
+      <Show when={groupPayInfo()?.hasToPayPool}>
+        <Icon path={mdiCashSync} title='stato pagamento piscina'
+              classList={status()?.payment} />
+      </Show>
     </A>
   )
 }

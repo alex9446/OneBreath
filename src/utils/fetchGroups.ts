@@ -7,6 +7,7 @@ type Group = {
   acronym: string
 }
 type Groups = Group[]
+type GroupsById = Record<number, Group>
 
 const setGroups = (groups: Groups) => {
   Cookies.set('groups_cache', JSON.stringify(groups), { expires: 4 })
@@ -29,5 +30,9 @@ export const groupsById = async (supabaseClient: SupabaseClientDB) => {
   return (await fetchGroups(supabaseClient)).reduce((acc, group) => {
     acc[group.id] = group
     return acc
-  }, {} as Record<number, Group>)
+  }, {} as GroupsById)
+}
+
+export const getGroupNameById = (id: number, groups: GroupsById) => {
+  return groups[id]?.name ?? 'Gruppo senza nome'
 }

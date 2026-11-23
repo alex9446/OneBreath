@@ -1,7 +1,7 @@
 import type { SupabaseClientDB } from '@shared/shortcut.types'
 import type { Enums, Json, Tables } from '@shared/database.types'
-import { downloadBlob, setAdminInLS, setGroupInLS, userStatusRaw } from './mixed'
-import { groupsById } from './fetchGroups'
+import { downloadBlob, getGroupFromLS, setAdminInLS, setGroupInLS, userStatusRaw } from './mixed'
+import { getGroupNameById, groupsById } from './fetchGroups'
 
 export const fillLocalStorage = async (supabaseClient: SupabaseClientDB, userId: string) => {
   const profileProm = supabaseClient.from('profiles')
@@ -69,7 +69,7 @@ export const profilesWithStatus = async (supabaseClient: SupabaseClientDB) => {
 
   return profiles.data.map((profile) => ({
     ...profile,
-    groupName: groups[profile.group_id]?.name ?? 'Gruppo senza nome',
+    groupName: getGroupNameById(profile.group_id, groups),
     status: userStatusRaw(certificateByUserId.get(profile.id), paymentByUserId.get(profile.id)),
     hasSubscription: subscriptionsUserIds.has(profile.id)
   }))
@@ -98,4 +98,12 @@ export const silentTrackEvent = async (supabaseClient: SupabaseClientDB, userId:
   } catch {
     // deliberately empty
   }
+}
+
+export const getGroupPayInfo = async (supabaseClient: SupabaseClientDB) => {
+  const groupId = getGroupFromLS()
+  const groups = await groupsById(supabaseClient)
+  const name = getGroupNameById(groupId, groups)
+  const hasToPayPool = name.startsWith('Allenamenti')
+  return { name, hasToPayPool }
 }

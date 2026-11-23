@@ -2,7 +2,7 @@ import { createResource, Match, Show, Switch, type Component } from 'solid-js'
 import { getDateLocaleIT } from '../utils/mixed'
 import { useSupabase } from '../utils/supabaseContext'
 import { useUserId } from '../utils/userIdContext'
-import { userStatus } from '../utils/mixed.supabase'
+import { getGroupPayInfo, userStatus } from '../utils/mixed.supabase'
 import Title from '../components/Title'
 import SuspenseWithError from '../components/SuspenseWithError'
 import DownloadCertButton from '../components/DownloadCertButton'
@@ -45,6 +45,7 @@ const Status = () => {
   const userId = useUserId()
 
   const [status] = createResource(() => userStatus(supabaseClient, userId))
+  const [groupPayInfo] = createResource(() => getGroupPayInfo(supabaseClient))
 
   return (<>
     <Title>Stato profilo</Title>
@@ -60,12 +61,19 @@ const Status = () => {
           <FakeButton href='/sportexam/uploadcertificate'>Carica certificato</FakeButton>
         </article>
         <hr />
-        <article classList={status()?.payment}>
-          <h3>Stato pagamento piscina</h3>
-          <ExpirationInfo status={status()?.payment}
-                          date={status()?.paymentExpiration} />
-          <FakeButton href='/payments/poolpayment'>Conferma pagamento piscina</FakeButton>
-        </article>
+        <Show when={groupPayInfo()?.hasToPayPool} fallback={
+          <article class='notneed'>
+            <h3>Pagamento piscina non necessario</h3>
+            <p>Per il gruppo {groupPayInfo()?.name} non è previsto il pagamento della piscina</p>
+          </article>
+        }>
+          <article classList={status()?.payment}>
+            <h3>Stato pagamento piscina</h3>
+            <ExpirationInfo status={status()?.payment}
+                            date={status()?.paymentExpiration} />
+            <FakeButton href='/payments/poolpayment'>Conferma pagamento piscina</FakeButton>
+          </article>
+        </Show>
       </SuspenseWithError>
     </main>
     <nav>

@@ -2,7 +2,7 @@ import { createResource, Match, Show, Switch } from 'solid-js'
 import { useSupabase } from '../utils/supabaseContext'
 import { getGroupFromLS } from '../utils/mixed'
 import { invokeAttendances } from '../utils/invokeFunctions'
-import { groupsById } from '../utils/fetchGroups'
+import { getGroupNameById, groupsById } from '../utils/fetchGroups'
 import ErrorBox from './ErrorBox'
 import { DayOfWeek, DaysOfWeek } from './DayOfWeek'
 import AttendanceButton from './AttendanceButton'
@@ -17,7 +17,7 @@ const Attendance = () => {
   ))
 
   const [groups] = createResource(() => groupsById(supabaseClient))
-  const groupName = (id: number) => groups()?.[id]?.name ?? 'Gruppo senza nome'
+  const groupName = (id: number) => getGroupNameById(id, groups() ?? {})
 
   return (
     <Show keyed when={verify()?.code === 200 && verify()?.extra} fallback={
