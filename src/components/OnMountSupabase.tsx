@@ -1,5 +1,5 @@
 import { onCleanup, onMount } from 'solid-js'
-import { useLocation, useNavigate } from '@solidjs/router'
+import { useNavigate } from '@solidjs/router'
 import { useSupabase } from '../utils/supabaseContext'
 import { useUserId } from '../utils/userIdContext'
 import { silentSubscriptionUpdate } from '../utils/subscribeUser'
@@ -7,16 +7,10 @@ import { silentSubscriptionUpdate } from '../utils/subscribeUser'
 export const GenericOnMount = () => {
   const supabaseClient = useSupabase()
   const navigate = useNavigate()
-  const location = useLocation()
-
-  const signedOutPages = ['/register', '/login', '/login/forgottenpassword']
 
   onMount(() => {
     const authState = supabaseClient.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') { navigate('/login') }
-      else if (event === 'SIGNED_IN') {
-        if (signedOutPages.includes(location.pathname)) navigate('/')
-      }
+      if (event === 'SIGNED_OUT') navigate('/login')
     })
 
     onCleanup(() => authState.data.subscription.unsubscribe())
