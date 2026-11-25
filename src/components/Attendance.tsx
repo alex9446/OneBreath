@@ -37,14 +37,16 @@ const Attendance = () => {
           <Match when={extraUnion.state === 'day-not-allowed' && extraUnion}>
             {(extra) => (<>
               <p>Segnatura presenza a {groupName(groupId)} non attiva.</p>
-              <p class='more-info'>
-                <Show when={extra().isMidweekHoliday} fallback={<>
-                  Ritorna qui nei seguenti giorni: <DaysOfWeek days={extra().allowedDays} />.<br />
-                  Dalle ore {extra().startTime} avrai {extra().openingTime}H di tempo per segnarti!
-                </>}>
-                  Il giorno per cui segneresti la presenza risulta essere un festivo con piscina chiusa.
-                </Show>
-              </p>
+              <Show when={extra().allowedDays.length > 0}>
+                <p class='more-info'>
+                  <Show when={extra().isMidweekHoliday} fallback={<>
+                    Ritorna qui nei seguenti giorni: <DaysOfWeek days={extra().allowedDays} />.<br />
+                    Dalle ore {extra().startTime} avrai {extra().openingTime}H di tempo per segnarti!
+                  </>}>
+                    Il giorno per cui segneresti la presenza risulta essere un festivo con piscina chiusa.
+                  </Show>
+                </p>
+              </Show>
             </>)}
           </Match>
           <Match when={extraUnion.state === 'settable' && extraUnion}>
