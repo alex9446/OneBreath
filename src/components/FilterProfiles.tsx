@@ -18,7 +18,7 @@ const FilterProfiles: Component<FilterProfilesProps> = (props) => {
     const value = (counts.get(id)?.value ?? 0) + 1
     counts.set(id, { value, groupName: profile.groupName })
     return counts
-  }, new Map<number, Count>()).entries())
+  }, new Map<number, Count>()).entries()).toSorted(([a], [b]) => a - b)
 
   return (
     <select required value={props.defaultOption}
