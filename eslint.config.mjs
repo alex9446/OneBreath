@@ -13,11 +13,20 @@ export default defineConfig([
     files: ['**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}'],
     extends: [
       js.configs.recommended,
-      tseslint.configs.strict,
-      tseslint.configs.stylistic
+      tseslint.configs.strictTypeChecked,
+      tseslint.configs.stylisticTypeChecked
     ],
+    languageOptions: {
+      parserOptions: {
+        projectService: true
+      }
+    },
     rules: {
       '@typescript-eslint/consistent-type-definitions': ['error', 'type']
     }
+  },
+  {
+    files: ['**/*.{js,cjs,mjs,jsx}'],
+    extends: [tseslint.configs.disableTypeChecked]
   }
 ]);
