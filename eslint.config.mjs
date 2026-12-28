@@ -26,7 +26,7 @@ export default defineConfig([
     }
   },
   {
-    files: ['**/*.{js,cjs,mjs,jsx}'],
+    files: ['**/*.{js,cjs,mjs,jsx}', 'jobs/**/*.ts', 'shared/**/*.ts', 'supabase/**/*.ts'],
     extends: [tseslint.configs.disableTypeChecked]
   }
 ]);
