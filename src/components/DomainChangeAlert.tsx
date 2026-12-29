@@ -6,7 +6,7 @@ const DomainChangeAlert = () => {
     const noHideCookie = !Cookies.get('hideDCA')
     const originNotMatch = window.location.origin !== 'https://soci.onebreath.it'
     // queueMicrotask to wait until the component is mounted
-    if (noHideCookie && originNotMatch) queueMicrotask(() => dialogElement.showModal())
+    if (noHideCookie && originNotMatch) queueMicrotask(() => { dialogElement.showModal() })
   }
 
   const handleClose = () => Cookies.set('hideDCA', 'yes', { expires: 1 })

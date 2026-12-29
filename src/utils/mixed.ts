@@ -22,10 +22,10 @@ const getKeyNumInLS = (keyName: string, defaultNaN: number) => {
   return keyValue
 }
 
-export const setGroupInLS = (groupId: string | number) => setKeyNumInLS('group_id', groupId)
+export const setGroupInLS = (groupId: string | number) => { setKeyNumInLS('group_id', groupId) }
 export const getGroupFromLS = () => getKeyNumInLS('group_id', 1)
 
-export const setAdminInLS = (adminLevel: number) => setKeyNumInLS('admin_level', adminLevel)
+export const setAdminInLS = (adminLevel: number) => { setKeyNumInLS('admin_level', adminLevel) }
 export const getAdminInLS = () => getKeyNumInLS('admin_level', 0)
 
 export const urlB64ToUint8Array = (base64String: string) => {

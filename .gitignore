@@ -23,9 +23,7 @@ dist-ssr
 .vscode/launch.json
 
 # Supabase
-bin
 supabase/.temp
-supabase/functions/test
 
 # Google API
 *saf*

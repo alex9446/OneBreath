@@ -17,7 +17,7 @@ const Watchword: Component<WatchwordProps> = (props) => {
   return (
     <div class='watchword' classList={{invalid: !props.valid()}}>
       <input type='text' name='watchword' required placeholder={'parola d\'ordine'}
-             autocomplete='off' onKeyUp={(e) => checkWatchword(e.currentTarget.value)} />
+             autocomplete='off' onKeyUp={(e) => { checkWatchword(e.currentTarget.value) }} />
       <p>parola {props.valid() ? 'valida' : 'non valida'}</p>
     </div>
   )

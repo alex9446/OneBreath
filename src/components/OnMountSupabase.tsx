@@ -13,7 +13,7 @@ export const GenericOnMount = () => {
       if (event === 'SIGNED_OUT') navigate('/login')
     })
 
-    onCleanup(() => authState.data.subscription.unsubscribe())
+    onCleanup(() => { authState.data.subscription.unsubscribe() })
   })
 
   return null
@@ -29,7 +29,7 @@ export const LoggedOnMount = () => {
     }
 
     window.addEventListener('load', pageLoaded)
-    onCleanup(() => window.removeEventListener('load', pageLoaded))
+    onCleanup(() => { window.removeEventListener('load', pageLoaded) })
     if (document.readyState === 'complete') {
       window.removeEventListener('load', pageLoaded)
       pageLoaded()

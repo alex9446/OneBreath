@@ -19,7 +19,7 @@ const AthleteCard: Component<AthleteCardProps> = (props) => {
   const navigate = useNavigate()
 
   return (
-    <article class='athlete-card' onClick={() => navigate(props.profile.id)}>
+    <article class='athlete-card' onClick={() => { navigate(props.profile.id) }}>
       <h5>{props.profile.first_name} {props.profile.last_name}</h5>
       <p>{props.profile.groupName}</p>
       <div class='icons'>

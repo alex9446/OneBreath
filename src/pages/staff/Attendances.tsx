@@ -35,9 +35,9 @@ const Attendances = () => {
     navigate(`${params['groupDate'] ? '..' : '.'}/${group}g${date}`)
   }
 
-  const onGroupChange = (group: number) => navigateToRoute(group, options().date)
+  const onGroupChange = (group: number) => { navigateToRoute(group, options().date) }
 
-  const onDateChange = (date: string) => navigateToRoute(options().group, date)
+  const onDateChange = (date: string) => { navigateToRoute(options().group, date) }
 
   const canChangeDate = (days: number, date: Date) => {
     if (days < 0 && date <= new Date(minDate)) return false
@@ -64,11 +64,11 @@ const Attendances = () => {
       <SelectGroup defaultOption={options().group} set={onGroupChange} />
       <div class='date-selector'>
         <Icon path={W12H24MenuLeft} width={18} viewBox='12 24' title='giorno precedente'
-              onClick={() => changeDate(-1)} classList={canChangeDateCL(-1)} />
-        <input type='date' required onInput={(e) => onDateChange(e.currentTarget.value)}
+              onClick={() => { changeDate(-1) }} classList={canChangeDateCL(-1)} />
+        <input type='date' required onInput={(e) => { onDateChange(e.currentTarget.value) }}
                value={options().date} min={minDate} max={maxDate} />
         <Icon path={W12H24MenuRight} width={18} viewBox='12 24' title='giorno successivo'
-              onClick={() => changeDate(1)} classList={canChangeDateCL(1)} />
+              onClick={() => { changeDate(1) }} classList={canChangeDateCL(1)} />
       </div>
       <p>{attendances.loading ? 'Caricamento...' : `Totale: ${attendances()?.length}`}</p>
       <ul>

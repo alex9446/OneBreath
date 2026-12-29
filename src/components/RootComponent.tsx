@@ -16,13 +16,13 @@ const RootComponent: ParentComponent = (props) => {
     }
 
     window.addEventListener('unhandledrejection', reloadOnImportError)
-    onCleanup(() => window.removeEventListener('unhandledrejection', reloadOnImportError))
+    onCleanup(() => { window.removeEventListener('unhandledrejection', reloadOnImportError) })
 
     const registerServiceWorker = () => {
       if (import.meta.env.PROD) {
         if ('serviceWorker' in navigator) {
           navigator.serviceWorker.register('/service-worker.js')
-            .catch((err) => console.error('serviceWorker registration error: ', err))
+            .catch((err) => { console.error('serviceWorker registration error: ', err) })
         } else { console.error('serviceWorker not in navigator') }
       }
     }
@@ -33,7 +33,7 @@ const RootComponent: ParentComponent = (props) => {
     }
 
     window.addEventListener('load', pageLoaded)
-    onCleanup(() => window.removeEventListener('load', pageLoaded))
+    onCleanup(() => { window.removeEventListener('load', pageLoaded) })
     if (document.readyState === 'complete') {
       window.removeEventListener('load', pageLoaded)
       pageLoaded()

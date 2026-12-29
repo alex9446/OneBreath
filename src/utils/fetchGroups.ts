@@ -27,10 +27,10 @@ export const fetchGroups = async (supabaseClient: SupabaseClientDB) => {
 }
 
 export const groupsById = async (supabaseClient: SupabaseClientDB) => {
-  return (await fetchGroups(supabaseClient)).reduce((acc, group) => {
+  return (await fetchGroups(supabaseClient)).reduce<GroupsById>((acc, group) => {
     acc[group.id] = group
     return acc
-  }, {} as GroupsById)
+  }, {})
 }
 
 export const getGroupNameById = (id: number, groups: GroupsById) => {
